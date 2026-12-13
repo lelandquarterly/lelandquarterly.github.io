@@ -1,0 +1,73 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+    <title>Leland Quarterly</title>
+    <link rel="icon" href="LQtab.png">
+	<meta charset="utf-8"> 	
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="css/issues.css">
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>	
+</head>
+
+<body>
+    <div class="jumbotron text-center" style ="background-image: url('banner.jpg'); background-size: cover;">
+        <img src="LQmain_transparent.png" class="img-responsive center-block" width="300">
+        <h1 style="color:white; font-weight:100;"> leland quarterly</h1>
+        <div class = "text-center">
+            <a href="index.html" class = "btn btn-default btn-transparent" role = "button"> HOME </a>
+            <a href="masthead.html" class = "btn btn-default btn-transparent" role = "button"> MASTHEAD </a>
+            <a href="issues.html" class = "btn btn-default btn-transparent" role = "button"> ISSUES </a>
+            <a href="join.html" class = "btn btn-default btn-transparent" role = "button"> JOIN </a>
+            <a href="submit.html" class = "btn btn-default btn-transparent" role = "button"> SUBMIT </a>
+        </div>
+    </div>
+    <div class ="container text-center">
+        <div class = "row">
+            <h1> issues </h1>
+        </div>
+        <div id="issue-grid" class="issue-grid"></div>
+        <p id="issues-message" class="issues-message">Loading issues&hellip;</p>
+    </div>
+    <div style="height: 80px;"></div>
+
+    <script type="module">
+        import { listIssues, renderCover } from './js/issues.js';
+
+        const grid = document.getElementById('issue-grid');
+        const message = document.getElementById('issues-message');
+
+        // Covers render only as they scroll into view, so the page stays fast as issues pile up.
+        const observer = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                observer.unobserve(entry.target);
+                const img = entry.target.querySelector('img');
+                renderCover(entry.target.issue, img, entry.target.offsetWidth).catch(() => {});
+            }
+        }, { rootMargin: '300px' });
+
+        try {
+            const issues = await listIssues();
+            message.hidden = issues.length > 0;
+            if (!issues.length) message.textContent = 'No issues yet.';
+            for (const issue of issues) {
+                const card = document.createElement('a');
+                card.className = 'issue-card';
+                card.href = 'read.html?issue=' + encodeURIComponent(issue.name);
+                card.innerHTML = '<div class="issue-cover"><div class="thumb"><img alt=""></div></div><div class="issue-title"></div>';
+                card.querySelector('img').alt = 'Cover of Leland Quarterly, ' + issue.title;
+                card.querySelector('.issue-title').textContent = 'Leland Quarterly, ' + issue.title;
+                grid.appendChild(card);
+                const thumb = card.querySelector('.thumb');
+                thumb.issue = issue;
+                observer.observe(thumb);
+            }
+        } catch (e) {
+            message.textContent = "Sorry, we couldn't load the issues right now. Please try again later.";
+        }
+    </script>
+</body>
+</html>

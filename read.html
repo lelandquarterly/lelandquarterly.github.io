@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Leland Quarterly</title>
+    <link rel="icon" href="LQtab.png">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/issues.css">
+</head>
+<body class="reader">
+    <div id="toolbar">
+        <a href="issues.html">&larr; All issues</a>
+        <span id="title">Leland Quarterly</span>
+        <span>
+            <span id="indicator"></span>
+            &nbsp;&middot;&nbsp;
+            <a id="download" href="#" download>Download PDF</a>
+        </span>
+    </div>
+    <div id="status">Loading&hellip;</div>
+    <div id="stage" hidden>
+        <button id="prev" class="nav-arrow" aria-label="Previous page">&lsaquo;</button>
+        <div id="book">
+            <div id="left" class="slot"></div>
+            <div id="right" class="slot"></div>
+        </div>
+        <button id="next" class="nav-arrow" aria-label="Next page">&rsaquo;</button>
+    </div>
+    <script type="module" src="js/flipbook.js"></script>
+</body>
+</html>

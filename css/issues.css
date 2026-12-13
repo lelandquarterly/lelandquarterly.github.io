@@ -1,0 +1,145 @@
+/* ---------- Issues grid (issues.html) ---------- */
+.issue-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 48px 32px;
+  margin-top: 30px;
+}
+@media (max-width: 991px) { .issue-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 767px) { .issue-grid { grid-template-columns: repeat(2, 1fr); gap: 32px 20px; } }
+
+.issue-card { text-align: center; color: inherit; display: block; }
+.issue-card:hover, .issue-card:focus { text-decoration: none; color: inherit; }
+
+.issue-cover {
+  border: 3px solid #eee;
+  border-radius: 14px;
+  padding: 14px;
+  background: #fff;
+  transition: box-shadow .2s, transform .2s;
+}
+.issue-card:hover .issue-cover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+  transform: translateY(-3px);
+}
+.issue-cover .thumb {
+  aspect-ratio: 8.5 / 11;
+  background: #f2f2f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.issue-cover img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.issue-cover img:not([src]) { display: none; }
+.issue-title { margin-top: 16px; font-size: 20px; font-weight: 400; line-height: 1.4; }
+.issues-message { margin-top: 30px; color: #777; }
+
+/* ---------- Flipbook reader (read.html) ---------- */
+body.reader {
+  margin: 0;
+  background: #2b2b2b;
+  color: #eee;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+}
+#toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 20px;
+  background: #1c1c1c;
+  font-size: 15px;
+}
+#toolbar a { color: #eee; }
+#toolbar a:hover { color: #fff; }
+#title { font-weight: 300; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#indicator { color: #aaa; white-space: nowrap; }
+
+#status { text-align: center; margin-top: 30vh; font-size: 18px; color: #bbb; }
+
+#stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 2600px;
+}
+#stage[hidden] { display: none; }
+
+#book {
+  position: relative;
+  width: calc(var(--page-w) * 2);
+  height: var(--page-h);
+  transform-style: preserve-3d;
+}
+
+.slot, .face {
+  position: absolute;
+  top: 0;
+  width: var(--page-w);
+  height: var(--page-h);
+  background: #fff;
+  overflow: hidden;
+}
+.slot { cursor: pointer; }
+#left { left: 0; }
+#right { left: var(--page-w); }
+.slot img, .face img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.slot.empty, .face.empty { background: transparent; pointer-events: none; }
+.slot:not(.empty), .face:not(.empty) { box-shadow: 0 6px 24px rgba(0, 0, 0, .45); }
+.loading { background: #f4f4f4 linear-gradient(90deg, #f4f4f4, #fafafa, #f4f4f4) 0 0 / 200% 100%; animation: shimmer 1.2s infinite linear; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Spine shading on open spreads */
+#book:not(.closed) #left::after, #book:not(.closed) #right::after,
+.leaf .face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#book:not(.closed) #left::after { background: linear-gradient(to left, rgba(0,0,0,.18), rgba(0,0,0,0) 8%); }
+#book:not(.closed) #right::after { background: linear-gradient(to right, rgba(0,0,0,.18), rgba(0,0,0,0) 8%); }
+
+/* The sheet being turned */
+.leaf {
+  position: absolute;
+  top: 0;
+  width: var(--page-w);
+  height: var(--page-h);
+  transform-style: preserve-3d;
+  z-index: 5;
+}
+.leaf.right { left: var(--page-w); transform-origin: left center; }
+.leaf.left { left: 0; transform-origin: right center; }
+.leaf.right.turned { transform: rotateY(-180deg); }
+.leaf.left.turned { transform: rotateY(180deg); }
+.leaf .face { left: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.leaf .face.back { transform: rotateY(180deg); }
+
+.nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  font-size: 26px;
+  line-height: 48px;
+  padding: 0;
+  z-index: 10;
+}
+.nav-arrow:hover:not(:disabled) { background: rgba(255, 255, 255, .25); }
+.nav-arrow:disabled { opacity: .2; cursor: default; }
+#prev { left: 8px; }
+#next { right: 8px; }
