@@ -153,7 +153,7 @@ async function init() {
   if (!issueName || /[\/\\]|\.\./.test(issueName)) return fail('No issue selected.');
   const issue = parseIssue(`${issueName}.pdf`);
   document.title = `${issue.title} · Leland Quarterly`;
-  el('title').textContent = `Leland Quarterly, ${issue.title}`;
+  el('title').textContent = issue.title;
   el('download').href = issue.file;
 
   try {

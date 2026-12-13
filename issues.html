@@ -59,7 +59,7 @@
                 card.href = 'read.html?issue=' + encodeURIComponent(issue.name);
                 card.innerHTML = '<div class="issue-cover"><div class="thumb"><img alt=""></div></div><div class="issue-title"></div>';
                 card.querySelector('img').alt = 'Cover of Leland Quarterly, ' + issue.title;
-                card.querySelector('.issue-title').textContent = 'Leland Quarterly, ' + issue.title;
+                card.querySelector('.issue-title').textContent = issue.title;
                 grid.appendChild(card);
                 const thumb = card.querySelector('.thumb');
                 thumb.issue = issue;

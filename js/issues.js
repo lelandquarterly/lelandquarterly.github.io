@@ -1,7 +1,8 @@
 // Shared helpers: find the issue PDFs in /issues, sort them, and render covers.
 //
-// To add an issue, drop a PDF named "<Season> <Year>.pdf" (e.g. "Winter 2027.pdf")
-// into the issues/ folder. No code changes are needed.
+// To add an issue, drop a PDF named "v<volume> i<issue> <season> <year>.pdf"
+// (e.g. "v21 i2 winter 2027.pdf") into the issues/ folder. No code changes are needed.
+// Issues spanning two quarters join the seasons with a hyphen: "v6 i2 winter-spring 2012.pdf".
 
 import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
 pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -14,20 +15,35 @@ const ISSUES_DIR = 'issues';
 
 // Academic-year order: Fall of the previous year comes first, then Winter, Spring, Summer.
 const SEASONS = { fall: 0, winter: 1, spring: 2, summer: 3 };
+// Volume 1 was the 2006–07 academic year (Fall 2006).
+const FIRST_VOLUME_YEAR = 2006;
+
+const SEASON = '(?:fall|winter|spring|summer)';
+const NAME_PATTERN = new RegExp(
+  `^(?:v(\\d+)\\s*i(\\d+)\\s+)?(${SEASON}(?:\\s*[-/:+&]\\s*${SEASON})*)\\s+(\\d{4})$`, 'i');
+
+const capitalize = s => s[0].toUpperCase() + s.slice(1);
 
 export function parseIssue(filename) {
   const name = filename.replace(/\.pdf$/i, '');
-  const m = name.match(/^(fall|winter|spring|summer)\s+(\d{4})$/i);
   const issue = { name, file: `${ISSUES_DIR}/${encodeURIComponent(filename)}`, title: name };
-  if (m) {
-    const season = m[1].toLowerCase();
-    const year = Number(m[2]);
-    issue.title = season[0].toUpperCase() + season.slice(1) + ' ' + year;
-    // Fall 2025 belongs to the 2025–26 academic year, alongside Winter/Spring 2026.
-    issue.sortKey = (season === 'fall' ? year + 1 : year) * 10 + SEASONS[season];
-  } else {
+  const m = name.trim().match(NAME_PATTERN);
+  if (!m) {
     issue.sortKey = -Infinity; // unrecognised names go last
+    return issue;
   }
+  const seasons = m[3].toLowerCase().split(/\s*[-/:+&]\s*/);
+  const year = Number(m[4]);
+  // A combined issue ("spring-fall 2015") is dated by its last season.
+  const last = seasons[seasons.length - 1];
+  // Fall 2025 belongs to the 2025–26 academic year, alongside Winter/Spring 2026.
+  const academicYear = last === 'fall' ? year : year - 1;
+  const volume = m[1] ? Number(m[1]) : academicYear - FIRST_VOLUME_YEAR + 1;
+  const number = m[2] ? Number(m[2]) : null;
+
+  const when = `${seasons.map(capitalize).join('/')} ${year}`;
+  issue.title = number ? `Vol. ${volume} Issue ${number}, ${when}` : `Vol. ${volume}, ${when}`;
+  issue.sortKey = volume * 100 + (number ?? SEASONS[last] + 1);
   return issue;
 }
 
