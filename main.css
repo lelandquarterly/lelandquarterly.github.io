@@ -869,3 +869,28 @@
   color: #8b211e;
   background-color: #d9534f;
 }
+/* Past mastheads (masthead.html) */
+.past-mastheads { margin-top: 50px; text-align: left; }
+.past-mastheads h2 { text-align: center; }
+.past-mastheads details { border-top: 1px solid #ddd; }
+.past-mastheads details:last-of-type { border-bottom: 1px solid #ddd; }
+.past-mastheads summary {
+  cursor: pointer;
+  padding: 14px 6px;
+  font-size: 18px;
+  list-style: none;
+}
+.past-mastheads summary::-webkit-details-marker { display: none; }
+.past-mastheads summary::before {
+  content: "\25B8";
+  display: inline-block;
+  width: 1.2em;
+  transition: transform .15s;
+}
+.past-mastheads details[open] > summary::before { transform: rotate(90deg); }
+.past-mastheads summary:hover { background: #f7f7f7; }
+.past-mastheads .year { font-weight: 500; margin-right: 10px; }
+.past-mastheads .vol { color: #888; font-size: 14px; }
+.past-mastheads table { margin: 0 0 16px 1.2em; width: calc(100% - 1.2em); }
+.past-mastheads th { width: 30%; font-weight: 500; white-space: nowrap; }
+@media (max-width: 600px) { .past-mastheads th { white-space: normal; width: 40%; } }
