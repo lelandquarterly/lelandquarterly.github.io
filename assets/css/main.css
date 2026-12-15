@@ -895,7 +895,7 @@
 .past-mastheads th { width: 30%; font-weight: 500; white-space: nowrap; }
 @media (max-width: 600px) { .past-mastheads th { white-space: normal; width: 40%; } }
 
-/* Current masthead (masthead.html) */
+/* Current masthead (masthead.html): names open a bio popup */
 .current-masthead { max-width: 820px; margin: 0 auto; text-align: center; }
 .current-masthead h4 {
   font-size: 13px;
@@ -906,7 +906,7 @@
   margin: 0 0 8px;
 }
 .current-masthead p { font-size: 18px; font-weight: 300; line-height: 1.5; margin: 0; }
-.masthead-year { color: #888; font-size: 15px !important; margin-bottom: 30px !important; }
+.current-masthead .masthead-year { color: #888; font-size: 15px; margin-bottom: 30px; }
 .masthead-eic { margin-bottom: 36px; }
 .masthead-eic p { font-size: 24px; }
 .masthead-grid {
@@ -920,3 +920,56 @@
 .masthead-staff { padding-top: 32px; }
 @media (max-width: 767px) { .masthead-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 480px) { .masthead-grid { grid-template-columns: 1fr; } }
+
+.bio-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-bottom: 1px dotted #aaa;
+}
+.bio-link:hover, .bio-link:focus-visible { color: #337ab7; border-bottom-color: #337ab7; outline: none; }
+
+.bio-dialog {
+  border: none;
+  border-radius: 12px;
+  padding: 32px;
+  max-width: 640px;
+  width: calc(100% - 32px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+}
+.bio-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.bio-dialog[open] { animation: bio-pop .18s ease-out; }
+@keyframes bio-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.bio-dialog-body { display: flex; gap: 28px; align-items: flex-start; text-align: left; }
+.bio-dialog-photo { flex: 0 0 200px; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: #f0f0f0; }
+.bio-dialog-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+.bio-dialog h3 { margin: 4px 0 4px; font-size: 24px; font-weight: 400; }
+.bio-dialog .bio-role {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #888;
+  margin: 0 0 12px;
+}
+.bio-dialog .bio-text { font-size: 15px; line-height: 1.6; margin-top: 4px; }
+.bio-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  background: none;
+  border: none;
+  font-size: 28px;
+  line-height: 1;
+  color: #999;
+  cursor: pointer;
+}
+.bio-close:hover { color: #333; }
+@media (max-width: 560px) {
+  .bio-dialog { padding: 24px; }
+  .bio-dialog-body { flex-direction: column; align-items: center; }
+  .bio-dialog-photo { flex-basis: auto; width: 180px; }
+}
