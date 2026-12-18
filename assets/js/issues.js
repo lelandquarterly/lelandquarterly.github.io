@@ -47,14 +47,13 @@ export function parseIssue(filename) {
   return issue;
 }
 
+// This is a user/organization site (<owner>.github.io), so its repository is named after
+// the host. Don't guess a repository from the page path: with clean URLs, /issues looks
+// just like a project site's /<repo> path.
 function repoFromLocation() {
   const host = location.hostname;
   if (!host.endsWith('.github.io')) return DEFAULT_REPO;
-  const owner = host.split('.')[0];
-  const firstPath = location.pathname.split('/').filter(Boolean)[0];
-  // Project sites live at <owner>.github.io/<repo>/; user/org sites at the root.
-  const repo = firstPath && !firstPath.includes('.') ? firstPath : host;
-  return { owner, repo };
+  return { owner: host.split('.')[0], repo: host };
 }
 
 // Local dev servers (VS Code Live Server, python -m http.server) return an HTML
